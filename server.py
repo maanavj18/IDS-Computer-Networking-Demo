@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from contextlib import ExitStack, contextmanager
 
 from demo_config import HOST, PORT_MAP
+from detector import PortScanDetector
 
 
 @contextmanager
@@ -33,6 +34,7 @@ def serve() -> None:
             selector.register(listener, selectors.EVENT_READ)
 
         ports = ", ".join(str(port) for port in PORT_MAP.values())
+        detector = PortScanDetector()
         started_at = time.monotonic()
         print(f"Listening on {HOST} (TCP ports {ports})", flush=True)
 
@@ -43,10 +45,22 @@ def serve() -> None:
                 with connection:
                     local_host, local_port = connection.getsockname()
                     elapsed = int(time.monotonic() - started_at)
+                distinct_count, should_alert = detector.observe(
+                    elapsed, peer_host, local_host, local_port
+                )
+                endpoints = f"{peer_host} -> {local_host}"
                 print(
-                    f"t={elapsed:02d}s  {peer_host} -> {local_host}  port={local_port}",
+                    f"t={elapsed:02d}s  {endpoints}  port={local_port}"
+                    f"  distinct={distinct_count}",
                     flush=True,
                 )
+                if should_alert:
+                    print(
+                        f"ALERT at t={elapsed:02d}s: {endpoints} contacted"
+                        f" {distinct_count} distinct ports within"
+                        f" {detector.window_seconds} seconds.",
+                        flush=True,
+                    )
 
 
 if __name__ == "__main__":
