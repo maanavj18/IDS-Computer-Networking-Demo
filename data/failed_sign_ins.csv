@@ -1,0 +1,7 @@
+timestamp,source,destination,outcome
+0,client-b,auth-server,failed
+2,client-b,auth-server,failed
+4,client-b,auth-server,succeeded
+6,client-b,auth-server,failed
+8,client-b,auth-server,failed
+10,client-b,auth-server,failed

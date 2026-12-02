@@ -1,0 +1,6 @@
+timestamp,source,destination,port
+0,client-a,file-server,443
+2,client-a,file-server,22
+4,client-a,file-server,80
+6,client-a,file-server,445
+18,client-a,file-server,3389

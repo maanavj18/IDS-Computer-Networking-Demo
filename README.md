@@ -1,25 +1,37 @@
 # Network IDS demo
 
-A small Python demo that replays fictional network events from two local CSV files. Both traces contain five connections from `client-a` to `file-server` at the same times. The destination ports are the only difference.
+A Python demo that replays fictional events from local CSV files. The dashboard shows the event log, the current rule window, and the evidence behind each alert.
 
 ## Traffic traces
 
-| Trace | Destination ports in order | Expected result |
+| Trace | Recorded events | Expected result |
 | --- | --- | --- |
 | [Normal traffic](data/normal.csv) | 443, 443, 443, 443, 443 | 0 alerts |
 | [Simulated scan](data/simulated_scan.csv) | 443, 22, 80, 445, 3389 | 1 alert at 8 seconds |
+| [Slow scan](data/slow_scan.csv) | 443, 22, 80, 445, 3389 | 0 alerts |
+| [Failed sign-ins](data/failed_sign_ins.csv) | 5 failures and 1 success | 1 alert at 10 seconds |
 
-The detector counts distinct destination ports for each source and destination pair within a rolling 10-second window. An alert fires when the count reaches five. Each CSV row contains a timestamp in seconds from the start of the replay, the source, the destination, and the destination port.
+For each source and destination pair, the port-scan rule counts distinct destination ports and the sign-in rule counts failures. Both use a rolling 10-second window and alert when the count reaches five. A successful sign-in appears in the event log and leaves the failure count unchanged.
 
 ## Running the demo
 
-Use Python 3.9 or newer. The demo uses the standard library, runs offline, and replays the recorded timestamps without waiting.
+Use Python 3.9 or newer with Tkinter for the dashboard. Both versions replay local files offline.
 
-Once the detector and replay are on the branch, run these commands from the repository root:
+Launch the dashboard from the repository root.
 
 ```sh
-python3 -B -m unittest -v
-python3 -B demo.py
+python -B dashboard.py
+```
+
+Choose a scenario. **Play** follows the recorded timestamps, **Pause** freezes the clock, **Step** jumps to the next event, and **Reset** clears the replay. Select an alert to see the evidence captured when the rule fired.
+
+For a live walkthrough, step through the simulated scan to 6 seconds and pause on `4 / 5 distinct ports`. Step once more and open the alert at 8 seconds. Then play the slow scan and watch ports leave the window before the fifth connection. Finish with the failed sign-in trace to show how a second rule handles a different event type.
+
+Run the original two-trace terminal demo and the tests with these commands.
+
+```sh
+python -B demo.py
+python -B -m unittest -v
 ```
 
 ## Team handoff
